@@ -9,6 +9,22 @@ pipeline {
             }
         }
 
+        stage('Risk Configuration Check') {
+            steps {
+                sh '''
+                    if grep -Fxq "RISK_TRIGGER=HIGH" backend/health_config.txt; then
+                        echo "HIGH RISK DETECTED - Pipeline Failed!"
+                        exit 1
+                    elif grep -Fxq "RISK_TRIGGER=LOW" backend/health_config.txt; then
+                        echo "LOW RISK - Pipeline Can Continue."
+                    else
+                        echo "INVALID RISK CONFIGURATION!"
+                        exit 1
+                    fi
+                '''
+            }
+        }
+
         stage('Install Dependencies') {
             steps {
                 sh 'npm ci'
