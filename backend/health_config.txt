@@ -1,2 +1,1 @@
-RISK_TRIGGER=HIGH
-# Automatic webhook test
+RISK_TRIGGER=LOW
