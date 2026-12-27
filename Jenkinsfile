@@ -1,4 +1,5 @@
 
+
 pipeline {
     agent any
 
@@ -46,6 +47,21 @@ pipeline {
         stage('Docker Build') {
             steps {
                 sh 'docker build -t risk-aware-dashboard:${BUILD_NUMBER} .'
+            }
+        }
+
+        stage('Trivy Vulnerability Scan') {
+            steps {
+                sh '''
+                    trivy --config "" \
+                    --cache-dir /var/lib/jenkins/.cache/trivy \
+                    image \
+                    --skip-java-db-update \
+                    --ignorefile /dev/null \
+                    --scanners vuln \
+                    --severity CRITICAL,HIGH,MEDIUM,LOW \
+                    risk-aware-dashboard:${BUILD_NUMBER}
+                '''
             }
         }
 
